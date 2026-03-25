@@ -75,36 +75,74 @@ function getVerbProgress(verbId){
 // ═══════════════════════════════════════════
 function renderHub(){
   showScr('hubScreen');
-  const grid = $('verbGrid'); grid.innerHTML = '';
+  const wrap = $('verbGrid'); wrap.innerHTML = '';
   const completed = getCompletedVerbs();
+  const PER_TAB = 10;
+  const tabCount = Math.ceil(VERBS.length / PER_TAB);
 
-  VERBS.forEach(v => {
-    const done = isVerbComplete(v.id);
-    const prog = getVerbProgress(v.id);
-    const card = document.createElement('div');
-    card.className = 'verb-card' + (done ? ' mastered' : '');
-    card.innerHTML = `
-      <div class="vc-forms">${v.forms.join(' · ')}</div>
-      <div class="vc-ru">${v.ru}</div>
-      <div class="vc-progress">
-        <div class="vc-bar"><div class="vc-bar-fill" style="width:${Math.round(prog/TOTAL_BLOCKS*100)}%"></div></div>
-        <span class="vc-count">${done ? '✓' : `${prog}/${TOTAL_BLOCKS}`}</span>
-      </div>`;
-    card.addEventListener('click', () => showVerbIntro(v.id));
-    grid.appendChild(card);
-  });
+  // Only show tabs if more than 1 tab needed
+  if(tabCount > 1){
+    const tabBar = document.createElement('div'); tabBar.className = 'hub-tabs';
+    const panels = [];
+    for(let t = 0; t < tabCount; t++){
+      const start = t * PER_TAB + 1;
+      const end = Math.min((t + 1) * PER_TAB, VERBS.length);
+      const btn = document.createElement('button');
+      btn.className = 'hub-tab' + (t === 0 ? ' active' : '');
+      btn.textContent = `${start}–${end}`;
+      const panel = document.createElement('div');
+      panel.className = 'verb-grid';
+      panel.style.display = t === 0 ? '' : 'none';
+      btn.addEventListener('click', () => {
+        tabBar.querySelectorAll('.hub-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        panels.forEach(p => p.style.display = 'none');
+        panel.style.display = '';
+      });
+      tabBar.appendChild(btn);
+      panels.push(panel);
+      // Fill panel with verb cards
+      VERBS.slice(t * PER_TAB, (t + 1) * PER_TAB).forEach(v => {
+        panel.appendChild(makeVerbCard(v));
+      });
+    }
+    wrap.appendChild(tabBar);
+    panels.forEach(p => wrap.appendChild(p));
+  } else {
+    // Single tab — no tab bar needed
+    const grid = document.createElement('div'); grid.className = 'verb-grid';
+    VERBS.forEach(v => grid.appendChild(makeVerbCard(v)));
+    wrap.appendChild(grid);
+  }
 
   // Mix card
   if(completed.length >= 2){
     const mix = document.createElement('div');
     mix.className = 'verb-card mix-card';
+    mix.style.marginTop = '12px';
     mix.innerHTML = `
       <div class="vc-forms">🔄 Микс</div>
       <div class="vc-ru">${completed.length} глаголов вперемешку</div>
       <div class="vc-progress"><span class="vc-count" style="color:var(--accent)">Играть</span></div>`;
     mix.addEventListener('click', () => startMix());
-    grid.appendChild(mix);
+    wrap.appendChild(mix);
   }
+}
+
+function makeVerbCard(v){
+  const done = isVerbComplete(v.id);
+  const prog = getVerbProgress(v.id);
+  const card = document.createElement('div');
+  card.className = 'verb-card' + (done ? ' mastered' : '');
+  card.innerHTML = `
+    <div class="vc-forms">${v.forms.join(' · ')}</div>
+    <div class="vc-ru">${v.ru}</div>
+    <div class="vc-progress">
+      <div class="vc-bar"><div class="vc-bar-fill" style="width:${Math.round(prog / TOTAL_BLOCKS * 100)}%"></div></div>
+      <span class="vc-count">${done ? '✓' : `${prog}/${TOTAL_BLOCKS}`}</span>
+    </div>`;
+  card.addEventListener('click', () => showVerbIntro(v.id));
+  return card;
 }
 
 // ═══════════════════════════════════════════

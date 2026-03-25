@@ -23,7 +23,7 @@
         <p class="start-desc" style="margin:8px auto 4px;">10 глаголов · 7 блоков · от А1 до А2</p>
         <button class="btn btn-ghost" id="faqBtn" style="margin-top:8px;">Как это работает?</button>
       </div>
-      <div id="verbGrid" class="verb-grid"></div>
+      <div id="verbGrid"></div>
     </div>
 
     <div id="verbScreen" class="screen">
@@ -114,21 +114,20 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="verb-engine.js"></script>
   <script src="verbs-data.js"></script>
-  
+  <script src="verb-engine.js"></script>
   <script>
-  window.addEventListener('DOMContentLoaded', () => {
-    init();
-  });
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(reg => console.log('SW registered:', reg.scope))
-        .catch(err => console.log('SW failed:', err));
+    window.addEventListener('DOMContentLoaded', () => {
+      init();
     });
-  }
-</script>
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered:', reg.scope))
+          .catch(err => console.log('SW failed:', err));
+      });
+    }
+  </script>
 </body>
 </html>
