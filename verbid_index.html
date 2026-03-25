@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#06b6d4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Verbid" />
+  <title>Eesti Verbid — Эстонские глаголы</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+
+    <div id="hubScreen" class="screen active">
+      <div style="text-align:center;padding:24px 0 8px;">
+        <div class="start-logo">🇪🇪</div>
+        <h1 class="start-title" style="margin-top:16px;"><span>Eesti Verbid</span></h1>
+        <p class="start-desc" style="margin:8px auto 4px;">10 глаголов · 7 блоков · от А1 до А2</p>
+        <button class="btn btn-ghost" id="faqBtn" style="margin-top:8px;">Как это работает?</button>
+      </div>
+      <div id="verbGrid" class="verb-grid"></div>
+    </div>
+
+    <div id="verbScreen" class="screen">
+      <div class="header">
+        <div class="header-title"><h2 id="verbTitle">Глагол</h2></div>
+        <button class="btn btn-ghost" id="verbBackBtn">← Назад</button>
+      </div>
+      <div id="verbIntro" style="padding-bottom:30px;"></div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+      <div class="header">
+        <div class="header-title"><p id="sessionMeta"></p></div>
+        <button class="btn btn-ghost" id="pauseBtn">Пауза</button>
+      </div>
+      <div class="stats">
+        <div class="stat-card"><div class="label">Верно</div><div class="value correct" id="correctCount">0</div></div>
+        <div class="stat-card"><div class="label">Ошибки</div><div class="value wrong" id="wrongCount">0</div></div>
+        <div class="stat-card"><div class="label">Серия</div><div class="value streak" id="streakCount">0</div></div>
+        <div class="stat-card"><div class="label">Точность</div><div class="value" id="accuracyCount">0%</div></div>
+      </div>
+      <div class="progress-shell card">
+        <div class="progress-meta">
+          <div class="progress-left">
+            <strong id="progressTitle">Фраза 1</strong>
+            <span id="progressText">0 / 6</span>
+          </div>
+          <div class="progress-right" id="progressPercent">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="question-card card animate-in" id="questionCard">
+        <div class="question-top">
+          <div class="type-pill"><span class="pulse"></span><span id="exerciseTypeLabel">Задание</span></div>
+        </div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-ru" id="qRu" style="display:none"></div>
+        <div class="q-hint-text" id="qHint"></div>
+        <div id="exerciseArea"></div>
+        <div class="correct-reveal" id="correctReveal"></div>
+        <button class="next-btn" id="nextBtn">Далее</button>
+      </div>
+    </div>
+
+    <div id="resultScreen" class="screen result-screen">
+      <div class="result-card card">
+        <div class="result-emoji" id="resultEmoji"></div>
+        <h2 class="result-title" id="resultTitle">Блок завершён</h2>
+        <p class="result-subtitle" id="resultSubtitle"></p>
+        <div style="height:18px"></div>
+        <div class="result-stats">
+          <div class="result-stat"><div class="big" style="color:var(--success)" id="resultCorrect">0</div><div class="small">верно</div></div>
+          <div class="result-stat"><div class="big" style="color:var(--danger)" id="resultWrong">0</div><div class="small">ошибки</div></div>
+          <div class="result-stat"><div class="big" style="color:var(--warning)" id="resultBest">0</div><div class="small">лучшая серия</div></div>
+        </div>
+        <div style="height:18px"></div>
+        <div class="result-bar"><div class="result-bar-fill" id="resultBarFill"></div></div>
+        <p id="resultPercent" class="result-percent"></p>
+        <div style="height:16px"></div>
+        <button class="btn btn-primary" id="retryBtn">Повторить блок</button>
+        <div style="height:10px"></div>
+        <button class="btn btn-secondary" id="homeBtn">На главный экран</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pauseModal">
+    <div class="modal card">
+      <h3>Пауза</h3>
+      <p>Прогресс сохранён. Можно продолжить или начать блок заново.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="resumeBtn">Продолжить</button>
+        <button class="btn btn-secondary" id="restartBtn">Начать блок заново</button>
+        <button class="btn btn-secondary" id="pauseHomeBtn">На главный экран</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="faqModal">
+    <div class="modal card" style="max-height:85vh;overflow-y:auto;">
+      <h3>Как это работает?</h3>
+      <div id="faqContent"></div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button class="btn btn-primary" id="faqCloseBtn">Понятно!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="verb-engine.js"></script>
+  <script src="verbs-data.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered:', reg.scope))
+          .catch(err => console.log('SW failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
